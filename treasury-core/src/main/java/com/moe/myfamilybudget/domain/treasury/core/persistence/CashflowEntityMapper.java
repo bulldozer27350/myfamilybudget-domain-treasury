@@ -1,9 +1,11 @@
 package com.moe.myfamilybudget.domain.treasury.core.persistence;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.moe.myfamilybudget.domain.treasury.model.ChargeModel;
 import com.moe.myfamilybudget.domain.treasury.model.IncomeModel;
@@ -75,6 +77,7 @@ public final class CashflowEntityMapper {
         entity.setGrowthRate(model.growthRate());
         entity.setCategoryId(model.categoryId());
         entity.setNotes(model.notes());
+        entity.setDueMonths(formatDueMonths(model.dueMonths()));
         return entity;
     }
 
@@ -82,7 +85,39 @@ public final class CashflowEntityMapper {
         if (entity == null) {
             return null;
         }
-        return new ChargeModel(entity.getUid(), entity.getLabel(), entity.getMonthly(), entity.getStart(), entity.getEnd(), entity.getGrowthRate(), entity.getCategoryId(), entity.getNotes());
+        return new ChargeModel(
+            entity.getUid(),
+            entity.getLabel(),
+            entity.getMonthly(),
+            entity.getStart(),
+            entity.getEnd(),
+            entity.getGrowthRate(),
+            entity.getCategoryId(),
+            entity.getNotes(),
+            parseDueMonths(entity.getDueMonths())
+        );
+    }
+
+    public static String formatDueMonths(List<Integer> dueMonths) {
+        if (dueMonths == null || dueMonths.isEmpty()) {
+            return null;
+        }
+        return dueMonths.stream()
+            .sorted()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+    }
+
+    public static List<Integer> parseDueMonths(String dueMonths) {
+        if (dueMonths == null || dueMonths.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(dueMonths.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .map(Integer::valueOf)
+            .sorted()
+            .toList();
     }
 
     public static List<CashflowChargeEntity> toChargeEntities(List<ChargeModel> models) {

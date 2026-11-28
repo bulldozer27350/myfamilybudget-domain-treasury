@@ -4,6 +4,23 @@ Toutes les versions publiées de ce dépôt respectent la spécification [SemVer
 
 ---
 
+## [0.0.2-SNAPSHOT] - 2026-11-28
+
+### Type de release
+**MINEUR** (Support des mois d'échéance `dueMonths` pour les charges périodiques - PROV-01)
+
+### Résumé
+Ajout du support des échéances réelles périodiques (`dueMonths`) sur le modèle `ChargeModel`, avec calcul dérivé du montant par échéance et persistance en base dans `CashflowChargeEntity` via Liquibase.
+
+### Changements par composant
+- **`treasury-api`** : `ChargeModel` étendu avec `dueMonths` (liste des mois 1 à 12, vide par défaut pour les charges mensuelles) et méthode dérivée `getAmountPerDueOccurrence()`. Rétro-compatibilité assurée par constructeur surchargé.
+- **`treasury-core`** : Colonne `due_months` ajoutée à `CashflowChargeEntity` et migration Liquibase `prov-01-cashflow-charge-due-months` ; mapping dans `CashflowEntityMapper`.
+
+### Rétro-compatibilité & Compatibilité binaire
+Rétro-compatible : compatibilité ascendante préservée (validée par japicmp).
+
+---
+
 ## [0.0.1] - 2026-11-07
 
 ### Type de release

@@ -131,4 +131,10 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="PROV-01" id="prov-01-cashflow-charge-due-months">
+        <addColumn tableName="cashflow_charge">
+            <column name="due_months" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

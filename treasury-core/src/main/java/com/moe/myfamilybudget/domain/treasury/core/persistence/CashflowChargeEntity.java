@@ -53,6 +53,9 @@ public class CashflowChargeEntity {
     @Column(name = "notes", length = 2000)
     private String notes;
 
+    @Column(name = "due_months", length = 64)
+    private String dueMonths;
+
     public CashflowChargeEntity() {}
 
     public Long getId() {
@@ -133,5 +136,13 @@ public class CashflowChargeEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getDueMonths() {
+        return dueMonths;
+    }
+
+    public void setDueMonths(String dueMonths) {
+        this.dueMonths = dueMonths;
     }
 }
