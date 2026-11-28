@@ -155,7 +155,8 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
                 BigDecimal growthRate = getBigDecimal(body, "growthRate", BigDecimal.ZERO);
                 String categoryId = getString(body, "categoryId", "");
                 String notes = getString(body, "notes", "");
-                ChargeModel created = new ChargeModel(uid, label, monthly, start, end, growthRate, categoryId, notes);
+                List<Integer> dueMonths = toIntegerList(body != null ? body.get("dueMonths") : null);
+                ChargeModel created = new ChargeModel(uid, label, monthly, start, end, growthRate, categoryId, notes, dueMonths);
                 List<ChargeModel> models = new ArrayList<>(getCharges());
                 models.add(created);
                 rewriteCharges(models);
@@ -167,6 +168,7 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
                 resultRow.put("growthRate", growthRate);
                 resultRow.put("categoryId", categoryId);
                 resultRow.put("notes", notes);
+                resultRow.put("dueMonths", dueMonths);
             }
             case ONEOFF -> {
                 String label = getString(body, "label", "Nouvelle dépense");
@@ -500,15 +502,35 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
 
     private static ChargeModel applyChargeField(ChargeModel m, TresorerieLineField field, Object value) {
         return switch (field) {
-            case LABEL -> new ChargeModel(m.id(), toStringOrEmpty(value), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes());
-            case MONTHLY -> new ChargeModel(m.id(), m.label(), toBigDecimal(value, BigDecimal.ZERO), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes());
-            case START -> new ChargeModel(m.id(), m.label(), m.monthly(), toStringOrEmpty(value), m.end(), m.growthRate(), m.categoryId(), m.notes());
-            case END -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), toStringOrEmpty(value), m.growthRate(), m.categoryId(), m.notes());
-            case GROWTH_RATE -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), toBigDecimal(value, BigDecimal.ZERO), m.categoryId(), m.notes());
-            case CATEGORY_ID -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), toStringOrEmpty(value), m.notes());
-            case NOTES -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), toStringOrEmpty(value));
+            case LABEL -> new ChargeModel(m.id(), toStringOrEmpty(value), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
+            case MONTHLY -> new ChargeModel(m.id(), m.label(), toBigDecimal(value, BigDecimal.ZERO), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
+            case START -> new ChargeModel(m.id(), m.label(), m.monthly(), toStringOrEmpty(value), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
+            case END -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), toStringOrEmpty(value), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
+            case GROWTH_RATE -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), toBigDecimal(value, BigDecimal.ZERO), m.categoryId(), m.notes(), m.dueMonths());
+            case CATEGORY_ID -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), toStringOrEmpty(value), m.notes(), m.dueMonths());
+            case NOTES -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), toStringOrEmpty(value), m.dueMonths());
+            case DUE_MONTHS -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), toIntegerList(value));
             default -> throw new UnknownTresorerieFieldException("charges", field.key());
         };
+    }
+
+    private static List<Integer> toIntegerList(Object value) {
+        if (value == null) {
+            return List.of();
+        }
+        if (value instanceof List<?> list) {
+            return list.stream()
+                .filter(Objects::nonNull)
+                .map(e -> e instanceof Number n ? n.intValue() : Integer.parseInt(e.toString().trim()))
+                .filter(m -> m >= 1 && m <= 12)
+                .distinct()
+                .sorted()
+                .toList();
+        }
+        if (value instanceof String s) {
+            return CashflowEntityMapper.parseDueMonths(s);
+        }
+        return List.of();
     }
 
     private static OneOffExpenseModel applyOneOffField(OneOffExpenseModel m, TresorerieLineField field, Object value) {

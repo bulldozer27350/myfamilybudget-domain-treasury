@@ -73,4 +73,14 @@ class CashflowEntityMapperTest {
         assertThat(convertedBack.dueMonths()).isEmpty();
         assertThat(convertedBack.getAmountPerDueOccurrence()).isEqualByComparingTo(BigDecimal.valueOf(35));
     }
+
+    @Test
+    @DisplayName("Format et parse de dueMonths trie et déduplique les mois")
+    void testFormatAndParseDueMonths() {
+        String formatted = CashflowEntityMapper.formatDueMonths(List.of(12, 3, 6, 3));
+        assertThat(formatted).isEqualTo("3,3,6,12");
+
+        List<Integer> parsed = CashflowEntityMapper.parseDueMonths("10, 2, 5");
+        assertThat(parsed).containsExactly(2, 5, 10);
+    }
 }
