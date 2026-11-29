@@ -78,6 +78,7 @@ public final class CashflowEntityMapper {
         entity.setCategoryId(model.categoryId());
         entity.setNotes(model.notes());
         entity.setDueMonths(formatDueMonths(model.dueMonths()));
+        entity.setCertain(model.certain());
         return entity;
     }
 
@@ -94,7 +95,8 @@ public final class CashflowEntityMapper {
             entity.getGrowthRate(),
             entity.getCategoryId(),
             entity.getNotes(),
-            parseDueMonths(entity.getDueMonths())
+            parseDueMonths(entity.getDueMonths()),
+            entity.isCertain()
         );
     }
 

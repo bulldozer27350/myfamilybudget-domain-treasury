@@ -4,6 +4,35 @@ Toutes les versions publiées de ce dépôt respectent la spécification [SemVer
 
 ---
 
+## [0.0.3-SNAPSHOT] - 2026-11-29
+
+### Type de release
+**MINEUR** (Champ `certain` sur les charges périodiques - PROV-12)
+
+### Résumé
+Ajout du champ `certain` sur `ChargeModel` : indicateur d'éligibilité à l'import des charges
+périodiques dans les opérations en cours du silo Bank-Pointage (`29-backlog-import-previsions-
+operations-en-cours.md`, dépôt `MyFamilyBudget`). Valeur par défaut `false` : aucune charge
+existante ne devient éligible sans action explicite de l'utilisateur.
+
+### Changements par composant
+- **`treasury-api`** : `ChargeModel` étendu avec `certain` (booléen, défaut `false`). Rétro-
+  compatibilité assurée par les deux constructeurs surchargés existants (pré-PROV-01 et PROV-01),
+  qui valent désormais `certain = false`. Nouveau champ d'énumération `TresorerieLineField.CERTAIN`
+  pour l'édition cellule par cellule.
+- **`treasury-core`** : Colonne `certain` (`BOOLEAN NOT NULL DEFAULT FALSE`) ajoutée à
+  `CashflowChargeEntity` et migration Liquibase `prov-12-cashflow-charge-certain` ; mapping dans
+  `CashflowEntityMapper` ; `JpaTreasuryStore.applyChargeField` corrigé pour propager `certain` sur
+  toutes les mises à jour de champ existantes (il aurait sinon été silencieusement réinitialisé à
+  `false` par les constructeurs rétro-compatibles) et nouveau cas `CERTAIN` ; lecture de `certain`
+  dans le body de création d'une charge (`addTresorerieRow`), défaut `false`.
+
+### Rétro-compatibilité & Compatibilité binaire
+Rétro-compatible : compatibilité ascendante préservée (nouveau composant de record, constructeurs
+existants conservés).
+
+---
+
 ## [0.0.2-SNAPSHOT] - 2026-11-28
 
 ### Type de release

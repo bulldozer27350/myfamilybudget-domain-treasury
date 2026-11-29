@@ -156,7 +156,8 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
                 String categoryId = getString(body, "categoryId", "");
                 String notes = getString(body, "notes", "");
                 List<Integer> dueMonths = toIntegerList(body != null ? body.get("dueMonths") : null);
-                ChargeModel created = new ChargeModel(uid, label, monthly, start, end, growthRate, categoryId, notes, dueMonths);
+                boolean certain = getBoolean(body, "certain", false);
+                ChargeModel created = new ChargeModel(uid, label, monthly, start, end, growthRate, categoryId, notes, dueMonths, certain);
                 List<ChargeModel> models = new ArrayList<>(getCharges());
                 models.add(created);
                 rewriteCharges(models);
@@ -169,6 +170,7 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
                 resultRow.put("categoryId", categoryId);
                 resultRow.put("notes", notes);
                 resultRow.put("dueMonths", dueMonths);
+                resultRow.put("certain", certain);
             }
             case ONEOFF -> {
                 String label = getString(body, "label", "Nouvelle dépense");
@@ -502,14 +504,15 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
 
     private static ChargeModel applyChargeField(ChargeModel m, TresorerieLineField field, Object value) {
         return switch (field) {
-            case LABEL -> new ChargeModel(m.id(), toStringOrEmpty(value), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
-            case MONTHLY -> new ChargeModel(m.id(), m.label(), toBigDecimal(value, BigDecimal.ZERO), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
-            case START -> new ChargeModel(m.id(), m.label(), m.monthly(), toStringOrEmpty(value), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
-            case END -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), toStringOrEmpty(value), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths());
-            case GROWTH_RATE -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), toBigDecimal(value, BigDecimal.ZERO), m.categoryId(), m.notes(), m.dueMonths());
-            case CATEGORY_ID -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), toStringOrEmpty(value), m.notes(), m.dueMonths());
-            case NOTES -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), toStringOrEmpty(value), m.dueMonths());
-            case DUE_MONTHS -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), toIntegerList(value));
+            case LABEL -> new ChargeModel(m.id(), toStringOrEmpty(value), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths(), m.certain());
+            case MONTHLY -> new ChargeModel(m.id(), m.label(), toBigDecimal(value, BigDecimal.ZERO), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths(), m.certain());
+            case START -> new ChargeModel(m.id(), m.label(), m.monthly(), toStringOrEmpty(value), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths(), m.certain());
+            case END -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), toStringOrEmpty(value), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths(), m.certain());
+            case GROWTH_RATE -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), toBigDecimal(value, BigDecimal.ZERO), m.categoryId(), m.notes(), m.dueMonths(), m.certain());
+            case CATEGORY_ID -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), toStringOrEmpty(value), m.notes(), m.dueMonths(), m.certain());
+            case NOTES -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), toStringOrEmpty(value), m.dueMonths(), m.certain());
+            case DUE_MONTHS -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), toIntegerList(value), m.certain());
+            case CERTAIN -> new ChargeModel(m.id(), m.label(), m.monthly(), m.start(), m.end(), m.growthRate(), m.categoryId(), m.notes(), m.dueMonths(), toBoolean(value));
             default -> throw new UnknownTresorerieFieldException("charges", field.key());
         };
     }
@@ -605,6 +608,13 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
             return defaultValue;
         }
         return toInteger(map.get(key), defaultValue);
+    }
+
+    private static boolean getBoolean(Map<String, Object> map, String key, boolean defaultValue) {
+        if (map == null || !map.containsKey(key) || map.get(key) == null) {
+            return defaultValue;
+        }
+        return toBoolean(map.get(key));
     }
 
     private static BigDecimal toBigDecimal(Object value, BigDecimal fallback) {

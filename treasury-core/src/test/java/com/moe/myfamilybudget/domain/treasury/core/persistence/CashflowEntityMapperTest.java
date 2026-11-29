@@ -83,4 +83,36 @@ class CashflowEntityMapperTest {
         List<Integer> parsed = CashflowEntityMapper.parseDueMonths("10, 2, 5");
         assertThat(parsed).containsExactly(2, 5, 10);
     }
+
+    @Test
+    @DisplayName("Les constructeurs rétro-compatibles de ChargeModel valent certain = false (PROV-12)")
+    void testChargeModelCertainDefaultsToFalse() {
+        ChargeModel legacyCharge = new ChargeModel(
+            "c1", "Loyer", BigDecimal.valueOf(100), null, null, null, "cat", "notes"
+        );
+        assertThat(legacyCharge.certain()).isFalse();
+
+        ChargeModel prov01Charge = new ChargeModel(
+            "c2", "Assurance", BigDecimal.valueOf(100), null, null, null, "cat", "notes", List.of(3, 9)
+        );
+        assertThat(prov01Charge.certain()).isFalse();
+    }
+
+    @Test
+    @DisplayName("CashflowEntityMapper mappe certain vers entity et inversement (PROV-12)")
+    void testCashflowEntityMapperChargeCertain() {
+        ChargeModel certainCharge = new ChargeModel(
+            "c1", "Assurance auto", BigDecimal.valueOf(80), "2026-01", "2026-12", BigDecimal.ZERO, "cat1", "notes", List.of(3, 9), true
+        );
+        CashflowChargeEntity certainEntity = CashflowEntityMapper.toEntity(certainCharge, 0);
+        assertThat(certainEntity.isCertain()).isTrue();
+        assertThat(CashflowEntityMapper.toModel(certainEntity).certain()).isTrue();
+
+        ChargeModel uncertainCharge = new ChargeModel(
+            "c2", "Loisirs", BigDecimal.valueOf(50), null, null, null, "cat2", "notes", List.of(), false
+        );
+        CashflowChargeEntity uncertainEntity = CashflowEntityMapper.toEntity(uncertainCharge, 1);
+        assertThat(uncertainEntity.isCertain()).isFalse();
+        assertThat(CashflowEntityMapper.toModel(uncertainEntity).certain()).isFalse();
+    }
 }

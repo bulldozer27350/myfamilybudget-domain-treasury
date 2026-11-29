@@ -137,4 +137,12 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="PROV-12" id="prov-12-cashflow-charge-certain">
+        <addColumn tableName="cashflow_charge">
+            <column name="certain" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

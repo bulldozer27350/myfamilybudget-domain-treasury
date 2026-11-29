@@ -22,6 +22,7 @@ public enum TresorerieLineField {
     GROWTH_RATE("growthRate"),
     CATEGORY_ID("categoryId"),
     DUE_MONTHS("dueMonths"),
+    CERTAIN("certain"),
     DATE("date"),
     AMOUNT("amount"),
     REF_INCOME_LABEL("refIncomeLabel"),

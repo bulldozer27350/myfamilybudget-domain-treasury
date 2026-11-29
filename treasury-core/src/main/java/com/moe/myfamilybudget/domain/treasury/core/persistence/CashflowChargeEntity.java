@@ -56,6 +56,9 @@ public class CashflowChargeEntity {
     @Column(name = "due_months", length = 64)
     private String dueMonths;
 
+    @Column(name = "certain", nullable = false)
+    private boolean certain;
+
     public CashflowChargeEntity() {}
 
     public Long getId() {
@@ -144,5 +147,13 @@ public class CashflowChargeEntity {
 
     public void setDueMonths(String dueMonths) {
         this.dueMonths = dueMonths;
+    }
+
+    public boolean isCertain() {
+        return certain;
+    }
+
+    public void setCertain(boolean certain) {
+        this.certain = certain;
     }
 }
