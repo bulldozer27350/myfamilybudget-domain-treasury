@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Regle de revenu variable (prime, bonus...) du domaine Tresorerie, cible JPA autonome (DB-1060).
  *
@@ -20,7 +22,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "cashflow_variable_income")
-public class CashflowVariableIncomeEntity {
+public class CashflowVariableIncomeEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

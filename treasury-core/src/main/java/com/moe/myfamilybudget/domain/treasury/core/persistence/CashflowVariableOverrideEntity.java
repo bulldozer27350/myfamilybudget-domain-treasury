@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Surcharge annuelle d'un revenu variable du domaine Tresorerie, cible JPA autonome (DB-1060).
  *
@@ -20,7 +22,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "cashflow_variable_override")
-public class CashflowVariableOverrideEntity {
+public class CashflowVariableOverrideEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

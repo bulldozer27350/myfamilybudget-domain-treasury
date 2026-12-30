@@ -32,6 +32,7 @@ import com.moe.myfamilybudget.domain.treasury.port.TresorerieSnapshotWriter;
 import com.moe.myfamilybudget.domain.treasury.port.TresorerieWriter;
 import com.moe.myfamilybudget.domain.treasury.port.TresorerieSettingsReader;
 import com.moe.myfamilybudget.domain.treasury.port.UnknownTresorerieFieldException;
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 /**
  * Adaptateur JPA du silo Tresorerie (SILO-216, lot B1) : implemente {@link BudgetReader},
@@ -77,37 +78,44 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
 
     @Override
     public List<IncomeModel> getIncomes() {
-        return CashflowEntityMapper.toIncomeModels(incomeRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toIncomeModels(incomeRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<ChargeModel> getCharges() {
-        return CashflowEntityMapper.toChargeModels(chargeRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toChargeModels(chargeRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<OneOffExpenseModel> getOneoffExpenses() {
-        return CashflowEntityMapper.toOneOffModels(oneOffRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toOneOffModels(oneOffRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<VariableIncomeModel> getVariableIncomes() {
-        return CashflowEntityMapper.toVariableIncomeModels(variableIncomeRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toVariableIncomeModels(variableIncomeRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<VariableOverrideModel> getVariableOverrides() {
-        return CashflowEntityMapper.toVariableOverrideModels(variableOverrideRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toVariableOverrideModels(variableOverrideRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<TransferModel> getTransfers() {
-        return CashflowEntityMapper.toTransferModels(transferRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CashflowEntityMapper.toTransferModels(transferRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public TresorerieSettingsModel getTresorerieSettings() {
-        return settingsRepo.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return settingsRepo.findByWorkspaceId(workspaceId)
                 .map(CashflowSettingsMapper::toModel)
                 .orElseGet(() -> new TresorerieSettingsModel("", "manual", BigDecimal.ZERO, false, null, null, null));
     }
@@ -371,8 +379,13 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
             return;
         }
 
-        CashflowSettingsEntity entity = settingsRepo.findFirstByOrderByIdAsc()
-                .orElseGet(CashflowSettingsEntity::new);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        CashflowSettingsEntity entity = settingsRepo.findByWorkspaceId(workspaceId)
+                .orElseGet(() -> {
+                    CashflowSettingsEntity created = new CashflowSettingsEntity();
+                    created.setWorkspaceId(workspaceId);
+                    return created;
+                });
 
         switch (field) {
             case PIVOT_DATE -> entity.setPivotDate(value != null ? String.valueOf(value) : "");
@@ -403,10 +416,13 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
         rewriteVariableOverrides(orEmpty(variableOverrides));
         rewriteTransfers(orEmpty(transfers));
 
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
         if (settings != null) {
-            settingsRepo.deleteAll();
+            settingsRepo.deleteAllByWorkspaceId(workspaceId);
             settingsRepo.flush();
-            settingsRepo.save(CashflowSettingsMapper.toEntity(settings));
+            CashflowSettingsEntity entity = CashflowSettingsMapper.toEntity(settings);
+            entity.setWorkspaceId(workspaceId);
+            settingsRepo.save(entity);
         }
 
         publishMutated("replace");
@@ -420,7 +436,8 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
         rewriteVariableIncomes(List.of());
         rewriteVariableOverrides(List.of());
         rewriteTransfers(List.of());
-        settingsRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        settingsRepo.deleteAllByWorkspaceId(workspaceId);
         settingsRepo.flush();
         publishMutated("reset");
     }
@@ -430,50 +447,68 @@ public class JpaTreasuryStore implements BudgetReader, TresorerieWriter, Tresore
     // -------------------------------------------------------------------------
 
     private void rewriteIncomes(List<IncomeModel> models) {
-        incomeRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        incomeRepo.deleteAllByWorkspaceId(workspaceId);
         incomeRepo.flush();
         if (!models.isEmpty()) {
-            incomeRepo.saveAll(CashflowEntityMapper.toIncomeEntities(models));
+            List<CashflowIncomeEntity> entities = CashflowEntityMapper.toIncomeEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            incomeRepo.saveAll(entities);
         }
     }
 
     private void rewriteCharges(List<ChargeModel> models) {
-        chargeRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        chargeRepo.deleteAllByWorkspaceId(workspaceId);
         chargeRepo.flush();
         if (!models.isEmpty()) {
-            chargeRepo.saveAll(CashflowEntityMapper.toChargeEntities(models));
+            List<CashflowChargeEntity> entities = CashflowEntityMapper.toChargeEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            chargeRepo.saveAll(entities);
         }
     }
 
     private void rewriteOneOff(List<OneOffExpenseModel> models) {
-        oneOffRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        oneOffRepo.deleteAllByWorkspaceId(workspaceId);
         oneOffRepo.flush();
         if (!models.isEmpty()) {
-            oneOffRepo.saveAll(CashflowEntityMapper.toOneOffEntities(models));
+            List<CashflowOneOffEntity> entities = CashflowEntityMapper.toOneOffEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            oneOffRepo.saveAll(entities);
         }
     }
 
     private void rewriteTransfers(List<TransferModel> models) {
-        transferRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        transferRepo.deleteAllByWorkspaceId(workspaceId);
         transferRepo.flush();
         if (!models.isEmpty()) {
-            transferRepo.saveAll(CashflowEntityMapper.toTransferEntities(models));
+            List<CashflowTransferEntity> entities = CashflowEntityMapper.toTransferEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            transferRepo.saveAll(entities);
         }
     }
 
     private void rewriteVariableIncomes(List<VariableIncomeModel> models) {
-        variableIncomeRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        variableIncomeRepo.deleteAllByWorkspaceId(workspaceId);
         variableIncomeRepo.flush();
         if (!models.isEmpty()) {
-            variableIncomeRepo.saveAll(CashflowEntityMapper.toVariableIncomeEntities(models));
+            List<CashflowVariableIncomeEntity> entities = CashflowEntityMapper.toVariableIncomeEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            variableIncomeRepo.saveAll(entities);
         }
     }
 
     private void rewriteVariableOverrides(List<VariableOverrideModel> models) {
-        variableOverrideRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        variableOverrideRepo.deleteAllByWorkspaceId(workspaceId);
         variableOverrideRepo.flush();
         if (!models.isEmpty()) {
-            variableOverrideRepo.saveAll(CashflowEntityMapper.toVariableOverrideEntities(models));
+            List<CashflowVariableOverrideEntity> entities = CashflowEntityMapper.toVariableOverrideEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            variableOverrideRepo.saveAll(entities);
         }
     }
 

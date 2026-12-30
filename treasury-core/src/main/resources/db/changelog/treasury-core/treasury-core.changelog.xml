@@ -145,4 +145,98 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="epic-08" id="treasury-core-8-workspace-columns">
+        <addColumn tableName="cashflow_charge">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_income">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_one_off">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_transfer">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_variable_income">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="cashflow_variable_override">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint tableName="cashflow_settings"
+                             columnNames="workspace_id"
+                             constraintName="uq_cashflow_settings_workspace"/>
+    </changeSet>
+
+    <changeSet author="epic-08" id="treasury-core-9-workspace-rls-pg" dbms="postgresql">
+        <sql splitStatements="false">
+            ALTER TABLE cashflow_charge ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_charge FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_charge ON cashflow_charge;
+            CREATE POLICY workspace_isolation_cashflow_charge ON cashflow_charge
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_income ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_income FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_income ON cashflow_income;
+            CREATE POLICY workspace_isolation_cashflow_income ON cashflow_income
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_one_off ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_one_off FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_one_off ON cashflow_one_off;
+            CREATE POLICY workspace_isolation_cashflow_one_off ON cashflow_one_off
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_settings FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_settings ON cashflow_settings;
+            CREATE POLICY workspace_isolation_cashflow_settings ON cashflow_settings
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_transfer ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_transfer FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_transfer ON cashflow_transfer;
+            CREATE POLICY workspace_isolation_cashflow_transfer ON cashflow_transfer
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_variable_income ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_variable_income FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_variable_income ON cashflow_variable_income;
+            CREATE POLICY workspace_isolation_cashflow_variable_income ON cashflow_variable_income
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE cashflow_variable_override ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cashflow_variable_override FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_cashflow_variable_override ON cashflow_variable_override;
+            CREATE POLICY workspace_isolation_cashflow_variable_override ON cashflow_variable_override
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>
