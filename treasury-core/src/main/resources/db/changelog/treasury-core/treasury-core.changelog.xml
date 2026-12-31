@@ -147,37 +147,37 @@
 
     <changeSet author="epic-08" id="treasury-core-8-workspace-columns">
         <addColumn tableName="cashflow_charge">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_income">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_one_off">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_settings">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_transfer">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_variable_income">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="cashflow_variable_override">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
